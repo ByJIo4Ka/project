@@ -1,6 +1,7 @@
-﻿from typing import Optional
+from typing import Optional
 import pymysql
 from pymysql import Connection
+
 
 class MenuService:
     def __init__(self, conn: Connection):
@@ -19,6 +20,32 @@ class MenuService:
         items = cursor.fetchall()
         cursor.close()
         return list(items)
+
+    def get_menu_items_by_user_id(self, user_id: int) -> list:
+        cursor = self.connection.cursor(cursor=pymysql.cursors.DictCursor)
+        cursor.execute(
+            """
+            SELECT m.*
+            FROM menu_items m
+            INNER JOIN user_menu_items umi ON m.menu_item_id = umi.menu_item_id
+            WHERE umi.user_id = %s
+            ORDER BY m.menu_item_order ASC, m.menu_item_id ASC
+            """,
+            (user_id,)
+        )
+        items = cursor.fetchall()
+        cursor.close()
+        return list(items)
+
+    def assign_menu_to_user(self, user_id: int, menu_item_id: int) -> bool:
+        cursor = self.connection.cursor(cursor=pymysql.cursors.DictCursor)
+        cursor.execute(
+            "INSERT IGNORE INTO user_menu_items (user_id, menu_item_id) VALUES (%s, %s)",
+            (user_id, menu_item_id)
+        )
+        self.connection.commit()
+        cursor.close()
+        return True
 
     def create_menu_item(self, data: dict) -> Optional[dict]:
         cursor = self.connection.cursor(cursor=pymysql.cursors.DictCursor)
