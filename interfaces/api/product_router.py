@@ -1,5 +1,5 @@
 from typing import Optional
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Query
 from pydantic import BaseModel, Field
 from pymysql import Connection
 from application.services.product_services import ProductService
@@ -22,9 +22,9 @@ class ProductUpdate(BaseModel):
     price: float = Field(..., gt=0)
     stock: int = Field(default=0, ge=0)
 
-@router.get('/get_products', summary='Получение всех товаров каталога')
-async def get_products(conn: Connection = Depends(mysql_conn)):
-    return {'products': ProductService(conn).get_all_products()}
+@router.get('/get_products', summary='Получение всех товаров каталога (с фильтром по названию)')
+async def get_products(name: Optional[str] = Query(default=None, description='Фильтр по названию товара'), conn: Connection = Depends(mysql_conn)):
+    return {'products': ProductService(conn).get_all_products(name=name)}
 
 @router.post('/create_product', summary='Создание товара (только admin)', dependencies=[Depends(require_role('admin'))])
 async def create_product(product: ProductCreate, conn: Connection = Depends(mysql_conn)):

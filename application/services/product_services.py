@@ -13,9 +13,13 @@ class ProductService:
         cursor.close()
         return product
 
-    def get_all_products(self) -> list:
+    def get_all_products(self, name: Optional[str] = None) -> list:
         cursor = self.connection.cursor(cursor=pymysql.cursors.DictCursor)
-        cursor.execute('SELECT * FROM products ORDER BY product_id ASC')
+        if name:
+            pattern = '%' + name + '%'
+            cursor.execute('SELECT * FROM products WHERE name LIKE %s ORDER BY product_id ASC', (pattern,))
+        else:
+            cursor.execute('SELECT * FROM products ORDER BY product_id ASC')
         products = cursor.fetchall()
         cursor.close()
         return list(products)
