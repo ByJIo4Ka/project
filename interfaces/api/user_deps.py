@@ -6,6 +6,23 @@ from application.services.session_service import SessionService
 from application.services.role_services import RoleService
 
 
+def get_current_user_id(session_id: str | None = Cookie(default=None, alias="session_id")) -> int:
+    if session_id is None:
+        raise HTTPException(status_code=401, detail="Пользователь не авторизован")
+
+    with get_async_conn() as conn:
+        cursor = conn.cursor(pymysql.cursors.DictCursor)
+        cursor.execute(
+            "SELECT user_id FROM users_sessions WHERE user_session_id = %s AND now() < expires_at LIMIT 1",
+            (session_id,),
+        )
+        session = cursor.fetchone()
+        cursor.close()
+        if not session:
+            raise HTTPException(status_code=401, detail="Пользователь не авторизован или сессия истекла")
+        return session["user_id"]
+
+
 def check_session(session_id: str | None = Cookie(default=None, alias="session_id")) -> str:
     if session_id is None:
         raise HTTPException(status_code=401, detail="user is not logged in")
@@ -25,13 +42,8 @@ def require_role(role_name: str):
         with get_async_conn() as conn:
             cursor = conn.cursor(pymysql.cursors.DictCursor)
             cursor.execute(
-                """
-                SELECT user_id
-                FROM users_sessions
-                WHERE user_session_id = %s AND now() < expires_at
-                LIMIT 1
-                """,
-                (session_id,)
+                "SELECT user_id FROM users_sessions WHERE user_session_id = %s AND now() < expires_at LIMIT 1",
+                (session_id,),
             )
             session = cursor.fetchone()
             cursor.close()
