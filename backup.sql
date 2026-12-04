@@ -1,0 +1,270 @@
+-- MySQL dump 10.13  Distrib 8.0.45, for Win64 (x86_64)
+--
+-- Host: localhost    Database: primer_db
+-- ------------------------------------------------------
+-- Server version	8.0.45
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `primer_db`
+--
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `primer_db` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
+
+USE `primer_db`;
+
+--
+-- Table structure for table `cart`
+--
+
+DROP TABLE IF EXISTS `cart`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `cart` (
+  `cart_id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `product_id` int NOT NULL,
+  `count` int NOT NULL DEFAULT '1',
+  PRIMARY KEY (`cart_id`),
+  UNIQUE KEY `cart_id` (`cart_id`),
+  KEY `fk_cart_user` (`user_id`),
+  KEY `fk_cart_product` (`product_id`),
+  CONSTRAINT `fk_cart_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_cart_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `cart`
+--
+
+LOCK TABLES `cart` WRITE;
+/*!40000 ALTER TABLE `cart` DISABLE KEYS */;
+/*!40000 ALTER TABLE `cart` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `menu_items`
+--
+
+DROP TABLE IF EXISTS `menu_items`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `menu_items` (
+  `menu_item_id` int NOT NULL AUTO_INCREMENT,
+  `menu_item_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `menu_item_link` varchar(256) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `menu_item_order` int DEFAULT NULL,
+  `menu_item_parent_id` int DEFAULT NULL,
+  `icon_name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `menu_item_is_hidden` tinyint(1) DEFAULT '0',
+  `menu_item_description` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `menu_item_sidebar_hidden` tinyint(1) DEFAULT '0',
+  PRIMARY KEY (`menu_item_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `menu_items`
+--
+
+LOCK TABLES `menu_items` WRITE;
+/*!40000 ALTER TABLE `menu_items` DISABLE KEYS */;
+INSERT INTO `menu_items` VALUES (1,'Главная','/home',1,NULL,'home',0,NULL,0),(2,'Профиль','/profile',2,NULL,'user',0,NULL,0),(3,'Админ-панель','/admin',3,NULL,'shield',0,NULL,0);
+/*!40000 ALTER TABLE `menu_items` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `products`
+--
+
+DROP TABLE IF EXISTS `products`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `products` (
+  `product_id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `category` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci,
+  `price` decimal(10,2) NOT NULL,
+  `stock` int NOT NULL DEFAULT '0',
+  PRIMARY KEY (`product_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `products`
+--
+
+LOCK TABLES `products` WRITE;
+/*!40000 ALTER TABLE `products` DISABLE KEYS */;
+INSERT INTO `products` VALUES (1,'AMD Radeon RX 6650 XT 8GB','Видеокарты','Игровая видеокарта GDDR6, PCIe 4.0',28990.00,5),(2,'AMD Ryzen 5 5600','Процессоры','6 ядер, 12 потоков, AM4, до 4.4 ГГц',11490.00,12),(3,'Игровой монитор 24 165Hz IPS','Мониторы','1920x1080, IPS, 1 мс, AMD FreeSync, DisplayPort',13990.00,7);
+/*!40000 ALTER TABLE `products` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `roles`
+--
+
+DROP TABLE IF EXISTS `roles`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `roles` (
+  `role_id` int NOT NULL AUTO_INCREMENT,
+  `role_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  PRIMARY KEY (`role_id`),
+  UNIQUE KEY `role_name` (`role_name`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `roles`
+--
+
+LOCK TABLES `roles` WRITE;
+/*!40000 ALTER TABLE `roles` DISABLE KEYS */;
+INSERT INTO `roles` VALUES (1,'admin'),(4,'Administrator'),(3,'Moderator'),(2,'user');
+/*!40000 ALTER TABLE `roles` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `user_menu_items`
+--
+
+DROP TABLE IF EXISTS `user_menu_items`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `user_menu_items` (
+  `user_menu_id` int NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `menu_item_id` int NOT NULL,
+  PRIMARY KEY (`user_menu_id`),
+  UNIQUE KEY `uq_user_menu` (`user_id`,`menu_item_id`),
+  KEY `fk_umi_menu` (`menu_item_id`),
+  CONSTRAINT `fk_umi_menu` FOREIGN KEY (`menu_item_id`) REFERENCES `menu_items` (`menu_item_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_umi_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `user_menu_items`
+--
+
+LOCK TABLES `user_menu_items` WRITE;
+/*!40000 ALTER TABLE `user_menu_items` DISABLE KEYS */;
+INSERT INTO `user_menu_items` VALUES (1,1,1),(2,1,2),(3,1,3),(4,2,1),(5,2,2);
+/*!40000 ALTER TABLE `user_menu_items` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `user_roles`
+--
+
+DROP TABLE IF EXISTS `user_roles`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `user_roles` (
+  `user_id` bigint unsigned NOT NULL,
+  `role_id` int NOT NULL,
+  PRIMARY KEY (`user_id`,`role_id`),
+  KEY `fk_ur_role` (`role_id`),
+  CONSTRAINT `fk_ur_role` FOREIGN KEY (`role_id`) REFERENCES `roles` (`role_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_ur_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `user_roles`
+--
+
+LOCK TABLES `user_roles` WRITE;
+/*!40000 ALTER TABLE `user_roles` DISABLE KEYS */;
+INSERT INTO `user_roles` VALUES (1,1);
+/*!40000 ALTER TABLE `user_roles` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `users`
+--
+
+DROP TABLE IF EXISTS `users`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `users` (
+  `user_id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_first_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `user_last_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `user_login` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `user_email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `user_password_hash` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  PRIMARY KEY (`user_id`),
+  UNIQUE KEY `user_id` (`user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `users`
+--
+
+LOCK TABLES `users` WRITE;
+/*!40000 ALTER TABLE `users` DISABLE KEYS */;
+INSERT INTO `users` VALUES (1,'Иван','Иванов','ivanov_ru','ivanov@example.ru','$argon2id$v=19$m=65536,t=3,p=4$Yu+/HVTxpR5jt3hQ9k3P7w$78rYBrAyb8Bywo01ztbAbItmAbF7vSwSPIXjyowb1+Y'),(2,'Алексей','Смирнов','smirnov_alex','smirnov@mail.ru','$argon2id$v=19$m=65536,t=3,p=4$vfCzITGX9Gnl+SwCdmYR0w$GNLdOyyOZO7ya6BtzAY2GxncO9N+i6yxuOTZwTBkkCA'),(3,'Мария','Кузнецова','kuznetsova_m','maria.k@yandex.ru','$argon2id$v=19$m=65536,t=3,p=4$kKKn469ewW3rXJfRW5Pz8A$sUABU4bGiHisphh0ElThp26a1wbC0L2kw999xUFoX1c'),(4,'Дмитрий','Попов','popov_d','popov_dmitry@gmail.com','$argon2id$v=19$m=65536,t=3,p=4$Z3D2nClFsMLCXmUozaqk1w$H7I8jPGlmWddJM43//R6dUE5n//2USAM4JFqDPREmkQ'),(5,'Екатерина','Васильева','vasilieva_katya','katya.v@inbox.ru','$argon2id$v=19$m=65536,t=3,p=4$fDy6IcH5ZOtCJ6iyc3DUpw$8fx5r+eTSBb+n8ejHH6dYqsST7csbnaOxfVcZUa370w'),(6,'Тест','Тестов','test_user_100','test100@example.com','$argon2id$v=19$m=65536,t=3,p=4$y4o5ox44QnQrVtEdMYs4Cw$sJ5e+/Z+Tcu47TQ3EjJepqIDk/WgoTo52OTMNJejtYU');
+/*!40000 ALTER TABLE `users` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `users_sessions`
+--
+
+DROP TABLE IF EXISTS `users_sessions`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `users_sessions` (
+  `user_session_id` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `expires_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`user_session_id`,`user_id`),
+  UNIQUE KEY `user_session_id` (`user_session_id`),
+  KEY `user_id` (`user_id`),
+  CONSTRAINT `users_sessions_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `users_sessions`
+--
+
+LOCK TABLES `users_sessions` WRITE;
+/*!40000 ALTER TABLE `users_sessions` DISABLE KEYS */;
+INSERT INTO `users_sessions` VALUES ('1ae0a41d23fdc201d28bc87e36709c8680c3ec01808ebf1f16fda89299481562a3027c93ab467c5b74fcde5bb0ffbfea7803185537822d0eeecc0e712e4c392f',1,'2026-12-01 06:02:39'),('238a57c827fb1f1b59adb90ff56e7d598b31304f347e230f79a358241279b7f9d0a40b7641de8a86795309328b3a34fc4ac88ad9cba9802570a4788d4da00200',1,'2026-11-24 12:14:50'),('fe007e67862c3ee228e5b68f93a98a0ff52aa50687f7be4907989c8b65acf8e83c101423e027bc9dc0b4bf03f484a34d5d80bf3336fb88312342f268d29e2852',1,'2026-11-24 11:50:51');
+/*!40000 ALTER TABLE `users_sessions` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping events for database 'primer_db'
+--
+
+--
+-- Dumping routines for database 'primer_db'
+--
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2026-12-04 12:06:38
