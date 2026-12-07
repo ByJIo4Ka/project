@@ -7,6 +7,7 @@ from pymysql import Connection
 from application.services.user_services import UserService
 from infrastructure.db.mySQL import mysql_conn
 from .user_deps import check_session, require_role
+from domain.user.roles import UserRoles
 
 router = APIRouter(prefix="/user", tags=["user"])
 
@@ -84,7 +85,7 @@ async def get_users(
     description="Эндпоинт который создаёт нового пользователя",
     status_code=200,
     response_model=User,
-    dependencies=[Depends(require_role("admin"))]
+    dependencies=[Depends(require_role(UserRoles.Administrator))]
 )
 async def create_user(user: User, conn: Connection = Depends(mysql_conn)) -> Optional[User]:
     service = UserService(conn)
@@ -96,8 +97,12 @@ async def create_user(user: User, conn: Connection = Depends(mysql_conn)) -> Opt
     return User(**created_user)
 
 
-
-@router.put("/{user_id}", response_model=User, summary="Полное обновление пользователя")
+@router.put(
+    "/{user_id}",
+    response_model=User,
+    summary="Полное обновление пользователя",
+    dependencies=[Depends(require_role(UserRoles.Administrator))]
+)
 async def update_user_put(user_id: int, user: User, conn: Connection = Depends(mysql_conn)):
     service = UserService(conn)
     updated_user = service.update_user_full(
@@ -108,7 +113,12 @@ async def update_user_put(user_id: int, user: User, conn: Connection = Depends(m
     return User(**updated_user)
 
 
-@router.patch("/{user_id}", response_model=User, summary="Частичное обновление пользователя")
+@router.patch(
+    "/{user_id}",
+    response_model=User,
+    summary="Частичное обновление пользователя",
+    dependencies=[Depends(require_role(UserRoles.Administrator))]
+)
 async def update_user_patch(user_id: int, user_data: UserUpdatePatch, conn: Connection = Depends(mysql_conn)):
     service = UserService(conn)
     fields = user_data.model_dump(exclude_unset=True)
@@ -118,7 +128,11 @@ async def update_user_patch(user_id: int, user_data: UserUpdatePatch, conn: Conn
     return User(**updated_user)
 
 
-@router.delete("/{user_id}", summary="Удаление пользователя")
+@router.delete(
+    "/{user_id}",
+    summary="Удаление пользователя",
+    dependencies=[Depends(require_role(UserRoles.Administrator))]
+)
 async def delete_user(user_id: int, conn: Connection = Depends(mysql_conn)):
     service = UserService(conn)
     deleted = service.delete_user(user_id)

@@ -2,7 +2,6 @@ from typing import Optional
 import pymysql
 from pymysql import Connection
 
-
 class RoleService:
     def __init__(self, conn: Connection):
         self.connection = conn
@@ -66,6 +65,22 @@ class RoleService:
             """,
             (user_id, role_name)
         )
+        exists = cursor.fetchone() is not None
+        cursor.close()
+        return exists
+
+    def user_has_any_role_id(self, user_id: int, role_ids: list[int]) -> bool:
+        if not role_ids:
+            return False
+        cursor = self.connection.cursor(cursor=pymysql.cursors.DictCursor)
+        placeholders = ", ".join(["%s"] * len(role_ids))
+        sql = f"""
+            SELECT 1
+            FROM user_roles
+            WHERE user_id = %s AND role_id IN ({placeholders})
+            LIMIT 1
+        """
+        cursor.execute(sql, [user_id, *role_ids])
         exists = cursor.fetchone() is not None
         cursor.close()
         return exists
