@@ -5,8 +5,8 @@ from pymysql import Connection
 
 from application.services.product_services import ProductService
 from infrastructure.db.mySQL import mysql_conn
-from interfaces.api.user_deps import require_role
-from domain.user.roles import UserRoles
+from interfaces.api.user_deps import require_permission
+from domain.roles.permissions import Permissions
 
 router = APIRouter(prefix='/products', tags=['catalog'])
 
@@ -27,7 +27,11 @@ class ProductUpdate(BaseModel):
     stock: int = Field(default=0, ge=0)
 
 
-@router.get('/get_products', summary='Получение всех товаров каталога (с фильтром по названию)')
+@router.get(
+    '/get_products',
+    summary='Получение всех товаров каталога (с фильтром по названию)',
+    dependencies=[Depends(require_permission(Permissions.ProductRead))]
+)
 async def get_products(
     name: Optional[str] = Query(default=None, description='Фильтр по названию товара'),
     conn: Connection = Depends(mysql_conn)
@@ -37,8 +41,8 @@ async def get_products(
 
 @router.post(
     '/create_product',
-    summary='Создание товара (Administrator / Moderator)',
-    dependencies=[Depends(require_role(UserRoles.Administrator, UserRoles.Moderator))]
+    summary='Создание товара',
+    dependencies=[Depends(require_permission(Permissions.ProductCreate))]
 )
 async def create_product(product: ProductCreate, conn: Connection = Depends(mysql_conn)):
     created = ProductService(conn).create_product(
@@ -51,8 +55,8 @@ async def create_product(product: ProductCreate, conn: Connection = Depends(mysq
 
 @router.put(
     '/update_product/{product_id}',
-    summary='Обновление товара (Administrator / Moderator)',
-    dependencies=[Depends(require_role(UserRoles.Administrator, UserRoles.Moderator))]
+    summary='Обновление товара',
+    dependencies=[Depends(require_permission(Permissions.ProductUpdate))]
 )
 async def update_product(product_id: int, product: ProductUpdate, conn: Connection = Depends(mysql_conn)):
     updated = ProductService(conn).update_product(
@@ -65,8 +69,8 @@ async def update_product(product_id: int, product: ProductUpdate, conn: Connecti
 
 @router.delete(
     '/delete_product/{product_id}',
-    summary='Удаление товара (Administrator / Moderator)',
-    dependencies=[Depends(require_role(UserRoles.Administrator, UserRoles.Moderator))]
+    summary='Удаление товара',
+    dependencies=[Depends(require_permission(Permissions.ProductDelete))]
 )
 async def delete_product(product_id: int, conn: Connection = Depends(mysql_conn)):
     if not ProductService(conn).delete_product(product_id):

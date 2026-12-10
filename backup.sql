@@ -96,7 +96,7 @@ CREATE TABLE `permission` (
   `permission_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   PRIMARY KEY (`permission_id`),
   UNIQUE KEY `permission_name` (`permission_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -105,7 +105,7 @@ CREATE TABLE `permission` (
 
 LOCK TABLES `permission` WRITE;
 /*!40000 ALTER TABLE `permission` DISABLE KEYS */;
-INSERT INTO `permission` VALUES (2,'user:create'),(4,'user:delete'),(1,'user:read'),(3,'user:update');
+INSERT INTO `permission` VALUES (19,'cart:create'),(21,'cart:delete'),(18,'cart:read'),(20,'cart:update'),(17,'menu:assign'),(14,'menu:create'),(16,'menu:delete'),(13,'menu:read'),(15,'menu:update'),(10,'product:create'),(12,'product:delete'),(9,'product:read'),(11,'product:update'),(26,'role:assign'),(23,'role:create'),(25,'role:delete'),(22,'role:read'),(24,'role:update'),(2,'user:create'),(4,'user:delete'),(1,'user:read'),(3,'user:update');
 /*!40000 ALTER TABLE `permission` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -160,7 +160,7 @@ CREATE TABLE `role_permissions` (
 
 LOCK TABLES `role_permissions` WRITE;
 /*!40000 ALTER TABLE `role_permissions` DISABLE KEYS */;
-INSERT INTO `role_permissions` VALUES (4,1),(4,2),(4,3),(4,4);
+INSERT INTO `role_permissions` VALUES (4,1),(4,2),(4,3),(4,4),(2,9),(3,9),(4,9),(3,10),(4,10),(3,11),(4,11),(3,12),(4,12),(2,13),(3,13),(4,13),(4,14),(4,15),(4,16),(4,17),(2,18),(4,18),(2,19),(4,19),(2,20),(4,20),(2,21),(4,21),(4,22),(4,23),(4,24),(4,25),(4,26);
 /*!40000 ALTER TABLE `role_permissions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -319,4 +319,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-10  3:13:04
+-- Dump completed on 2026-12-10 11:39:36
