@@ -2,6 +2,7 @@ from typing import Optional
 import pymysql
 from pymysql import Connection
 
+
 class RoleService:
     def __init__(self, conn: Connection):
         self.connection = conn
@@ -81,6 +82,24 @@ class RoleService:
             LIMIT 1
         """
         cursor.execute(sql, [user_id, *role_ids])
+        exists = cursor.fetchone() is not None
+        cursor.close()
+        return exists
+
+    def user_has_any_permission(self, user_id: int, permission_names: list[str]) -> bool:
+        if not permission_names:
+            return False
+        cursor = self.connection.cursor(cursor=pymysql.cursors.DictCursor)
+        placeholders = ", ".join(["%s"] * len(permission_names))
+        sql = f"""
+            SELECT 1
+            FROM user_roles ur
+            INNER JOIN role_permissions rp ON ur.role_id = rp.role_id
+            INNER JOIN permission p ON rp.permission_id = p.permission_id
+            WHERE ur.user_id = %s AND p.permission_name IN ({placeholders})
+            LIMIT 1
+        """
+        cursor.execute(sql, [user_id, *permission_names])
         exists = cursor.fetchone() is not None
         cursor.close()
         return exists

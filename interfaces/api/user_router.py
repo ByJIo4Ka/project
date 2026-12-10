@@ -6,16 +6,14 @@ from pymysql import Connection
 
 from application.services.user_services import UserService
 from infrastructure.db.mySQL import mysql_conn
-from .user_deps import check_session, require_role
-from domain.user.roles import UserRoles
+from .user_deps import require_permission
+from domain.roles.permissions import Permissions
 
 router = APIRouter(prefix="/user", tags=["user"])
-
 
 class LogIn(BaseModel):
     login: str
     password: str
-
 
 class User(BaseModel):
     first_name: str
@@ -24,14 +22,12 @@ class User(BaseModel):
     email: str
     password: str
 
-
 class UserUpdatePatch(BaseModel):
     first_name: Optional[str] = None
     last_name: Optional[str] = None
     login: Optional[str] = None
     email: Optional[str] = None
     password: Optional[str] = None
-
 
 @router.post("/login")
 async def login(resp: Response, user: LogIn, conn: Connection = Depends(mysql_conn)):
@@ -49,12 +45,13 @@ async def login(resp: Response, user: LogIn, conn: Connection = Depends(mysql_co
         )
         return {"detail": "Successfully logged in"}
 
-
-@router.get("/get_user_by_id/{user_id}")
+@router.get(
+    "/get_user_by_id/{user_id}",
+    dependencies=[Depends(require_permission(Permissions.UserRead))]
+)
 async def get_user(
     user_id: int,
-    conn: Connection = Depends(mysql_conn),
-    session: str = Depends(check_session)
+    conn: Connection = Depends(mysql_conn)
 ):
     service = UserService(conn)
     user = service.get_user_by_id(user_id)
@@ -62,13 +59,14 @@ async def get_user(
         raise HTTPException(status_code=404, detail="User not found")
     return user
 
-
-@router.get("/get_users")
+@router.get(
+    "/get_users",
+    dependencies=[Depends(require_permission(Permissions.UserRead))]
+)
 async def get_users(
     limit: Optional[int] = 10,
     page: Optional[int] = 1,
-    conn: Connection = Depends(mysql_conn),
-    session: str = Depends(check_session)
+    conn: Connection = Depends(mysql_conn)
 ):
     service = UserService(conn)
     users = service.get_all_users()
@@ -78,14 +76,13 @@ async def get_users(
         "limit": limit
     }
 
-
 @router.post(
     "/create_user",
     summary="Создаёт пользователя",
     description="Эндпоинт который создаёт нового пользователя",
     status_code=200,
     response_model=User,
-    dependencies=[Depends(require_role(UserRoles.Administrator))]
+    dependencies=[Depends(require_permission(Permissions.UserCreate))]
 )
 async def create_user(user: User, conn: Connection = Depends(mysql_conn)) -> Optional[User]:
     service = UserService(conn)
@@ -96,12 +93,11 @@ async def create_user(user: User, conn: Connection = Depends(mysql_conn)) -> Opt
         raise HTTPException(status_code=500, detail="Failed to create user")
     return User(**created_user)
 
-
 @router.put(
     "/{user_id}",
     response_model=User,
     summary="Полное обновление пользователя",
-    dependencies=[Depends(require_role(UserRoles.Administrator))]
+    dependencies=[Depends(require_permission(Permissions.UserUpdate))]
 )
 async def update_user_put(user_id: int, user: User, conn: Connection = Depends(mysql_conn)):
     service = UserService(conn)
@@ -112,12 +108,11 @@ async def update_user_put(user_id: int, user: User, conn: Connection = Depends(m
         raise HTTPException(status_code=404, detail="User not found")
     return User(**updated_user)
 
-
 @router.patch(
     "/{user_id}",
     response_model=User,
     summary="Частичное обновление пользователя",
-    dependencies=[Depends(require_role(UserRoles.Administrator))]
+    dependencies=[Depends(require_permission(Permissions.UserUpdate))]
 )
 async def update_user_patch(user_id: int, user_data: UserUpdatePatch, conn: Connection = Depends(mysql_conn)):
     service = UserService(conn)
@@ -127,11 +122,10 @@ async def update_user_patch(user_id: int, user_data: UserUpdatePatch, conn: Conn
         raise HTTPException(status_code=404, detail="User not found")
     return User(**updated_user)
 
-
 @router.delete(
     "/{user_id}",
     summary="Удаление пользователя",
-    dependencies=[Depends(require_role(UserRoles.Administrator))]
+    dependencies=[Depends(require_permission(Permissions.UserDelete))]
 )
 async def delete_user(user_id: int, conn: Connection = Depends(mysql_conn)):
     service = UserService(conn)
