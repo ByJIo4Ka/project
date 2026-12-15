@@ -1,5 +1,6 @@
 from typing import Optional
 from fastapi import APIRouter, HTTPException, Depends, Query
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from pymysql import Connection
 
@@ -10,14 +11,12 @@ from domain.roles.permissions import Permissions
 
 router = APIRouter(prefix='/products', tags=['catalog'])
 
-
 class ProductCreate(BaseModel):
     name: str
     category: str
     description: Optional[str] = None
     price: float = Field(..., gt=0)
     stock: int = Field(default=0, ge=0)
-
 
 class ProductUpdate(BaseModel):
     name: str
@@ -26,6 +25,13 @@ class ProductUpdate(BaseModel):
     price: float = Field(..., gt=0)
     stock: int = Field(default=0, ge=0)
 
+@router.get('/create_product_form', summary='HTML-форма создания товара')
+async def create_product_form():
+    return FileResponse('templates/create_product.html')
+
+@router.get('/update_product_form', summary='HTML-форма обновления товара')
+async def update_product_form():
+    return FileResponse('templates/update_product.html')
 
 @router.get(
     '/get_products',
@@ -37,7 +43,6 @@ async def get_products(
     conn: Connection = Depends(mysql_conn)
 ):
     return {'products': ProductService(conn).get_all_products(name=name)}
-
 
 @router.post(
     '/create_product',
@@ -52,7 +57,6 @@ async def create_product(product: ProductCreate, conn: Connection = Depends(mysq
         raise HTTPException(status_code=500, detail='Failed to create product')
     return created
 
-
 @router.put(
     '/update_product/{product_id}',
     summary='Обновление товара',
@@ -65,7 +69,6 @@ async def update_product(product_id: int, product: ProductUpdate, conn: Connecti
     if updated is None:
         raise HTTPException(status_code=404, detail='Product not found')
     return updated
-
 
 @router.delete(
     '/delete_product/{product_id}',

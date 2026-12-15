@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создание пользователя</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f3f4f6;
+            color: #111827;
+            padding: 16px;
+        }
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+        h1 {
+            margin: 0 0 18px;
+            font-size: 20px;
+        }
+        .field {
+            margin-bottom: 14px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        button {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        .status {
+            margin-top: 14px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            display: none;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .status.ok {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+        .status.err {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Создание пользователя</h1>
+        <form id="createUserForm">
+            <div class="field">
+                <label for="first_name">Имя</label>
+                <input id="first_name" name="first_name" type="text" required placeholder="Иван">
+            </div>
+            <div class="field">
+                <label for="last_name">Фамилия</label>
+                <input id="last_name" name="last_name" type="text" required placeholder="Иванов">
+            </div>
+            <div class="field">
+                <label for="login">Логин</label>
+                <input id="login" name="login" type="text" required placeholder="ivan_user">
+            </div>
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" required placeholder="ivan@example.com">
+            </div>
+            <div class="field">
+                <label for="password">Пароль</label>
+                <input id="password" name="password" type="password" required placeholder="Введите пароль">
+            </div>
+            <button type="submit">Создать пользователя</button>
+        </form>
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById("createUserForm");
+        const statusBox = document.getElementById("status");
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            statusBox.className = "status";
+            statusBox.textContent = "";
+
+            const payload = {
+                first_name: form.first_name.value.trim(),
+                last_name: form.last_name.value.trim(),
+                login: form.login.value.trim(),
+                email: form.email.value.trim(),
+                password: form.password.value
+            };
+
+            try {
+                const response = await fetch("/api/user/create_user", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    statusBox.className = "status err";
+                    statusBox.textContent = `Ошибка ${response.status}: ${data.detail || "Не удалось создать пользователя"}`;
+                    return;
+                }
+
+                statusBox.className = "status ok";
+                statusBox.textContent = `Пользователь создан:\n${JSON.stringify(data, null, 2)}`;
+                form.reset();
+            } catch (error) {
+                statusBox.className = "status err";
+                statusBox.textContent = `Ошибка сети: ${error.message}`;
+            }
+        });
+    </script>
+</body>
+</html>
