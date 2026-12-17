@@ -96,7 +96,7 @@ CREATE TABLE `permission` (
   `permission_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   PRIMARY KEY (`permission_id`),
   UNIQUE KEY `permission_name` (`permission_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=30 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -105,7 +105,7 @@ CREATE TABLE `permission` (
 
 LOCK TABLES `permission` WRITE;
 /*!40000 ALTER TABLE `permission` DISABLE KEYS */;
-INSERT INTO `permission` VALUES (19,'cart:create'),(21,'cart:delete'),(18,'cart:read'),(20,'cart:update'),(17,'menu:assign'),(14,'menu:create'),(16,'menu:delete'),(13,'menu:read'),(15,'menu:update'),(10,'product:create'),(12,'product:delete'),(9,'product:read'),(11,'product:update'),(26,'role:assign'),(23,'role:create'),(25,'role:delete'),(22,'role:read'),(24,'role:update'),(2,'user:create'),(4,'user:delete'),(1,'user:read'),(3,'user:update');
+INSERT INTO `permission` VALUES (19,'cart:create'),(21,'cart:delete'),(18,'cart:read'),(20,'cart:update'),(17,'menu:assign'),(14,'menu:create'),(16,'menu:delete'),(13,'menu:read'),(15,'menu:update'),(10,'product:create'),(12,'product:delete'),(9,'product:read'),(11,'product:update'),(26,'role:assign'),(23,'role:create'),(25,'role:delete'),(22,'role:read'),(24,'role:update'),(2,'user:create'),(4,'user:delete'),(1,'user:read'),(3,'user:update'),(27,'vacancy:create'),(29,'vacancy:delete'),(28,'vacancy:update');
 /*!40000 ALTER TABLE `permission` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -160,7 +160,7 @@ CREATE TABLE `role_permissions` (
 
 LOCK TABLES `role_permissions` WRITE;
 /*!40000 ALTER TABLE `role_permissions` DISABLE KEYS */;
-INSERT INTO `role_permissions` VALUES (4,1),(4,2),(4,3),(4,4),(2,9),(3,9),(4,9),(3,10),(4,10),(3,11),(4,11),(3,12),(4,12),(2,13),(3,13),(4,13),(4,14),(4,15),(4,16),(4,17),(2,18),(4,18),(2,19),(4,19),(2,20),(4,20),(2,21),(4,21),(4,22),(4,23),(4,24),(4,25),(4,26);
+INSERT INTO `role_permissions` VALUES (4,1),(4,2),(4,3),(4,4),(2,9),(3,9),(4,9),(3,10),(4,10),(3,11),(4,11),(3,12),(4,12),(2,13),(3,13),(4,13),(4,14),(4,15),(4,16),(4,17),(2,18),(4,18),(2,19),(4,19),(2,20),(4,20),(2,21),(4,21),(4,22),(4,23),(4,24),(4,25),(4,26),(3,27),(4,27),(3,28),(4,28),(3,29),(4,29);
 /*!40000 ALTER TABLE `role_permissions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -303,6 +303,67 @@ INSERT INTO `users_sessions` VALUES ('1ae0a41d23fdc201d28bc87e36709c8680c3ec0180
 UNLOCK TABLES;
 
 --
+-- Table structure for table `vacancies`
+--
+
+DROP TABLE IF EXISTS `vacancies`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `vacancies` (
+  `vacancy_id` int NOT NULL AUTO_INCREMENT,
+  `title` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `topic` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci,
+  `salary` decimal(12,2) DEFAULT NULL,
+  `created_by_user_id` bigint unsigned DEFAULT NULL,
+  `is_archived` tinyint(1) NOT NULL DEFAULT '0',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`vacancy_id`),
+  KEY `fk_vacancies_creator` (`created_by_user_id`),
+  CONSTRAINT `fk_vacancies_creator` FOREIGN KEY (`created_by_user_id`) REFERENCES `users` (`user_id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `vacancies`
+--
+
+LOCK TABLES `vacancies` WRITE;
+/*!40000 ALTER TABLE `vacancies` DISABLE KEYS */;
+/*!40000 ALTER TABLE `vacancies` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `vacancy_responses`
+--
+
+DROP TABLE IF EXISTS `vacancy_responses`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `vacancy_responses` (
+  `response_id` int NOT NULL AUTO_INCREMENT,
+  `vacancy_id` int NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`response_id`),
+  UNIQUE KEY `uq_vacancy_user` (`vacancy_id`,`user_id`),
+  KEY `fk_vr_user` (`user_id`),
+  CONSTRAINT `fk_vr_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_vr_vacancy` FOREIGN KEY (`vacancy_id`) REFERENCES `vacancies` (`vacancy_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `vacancy_responses`
+--
+
+LOCK TABLES `vacancy_responses` WRITE;
+/*!40000 ALTER TABLE `vacancy_responses` DISABLE KEYS */;
+/*!40000 ALTER TABLE `vacancy_responses` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Dumping events for database 'primer_db'
 --
 
@@ -319,4 +380,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-10 11:39:36
+-- Dump completed on 2026-12-17 11:59:41
