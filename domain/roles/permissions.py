@@ -32,3 +32,7 @@ class Permissions(Enum):
     RoleUpdate = "role:update"
     RoleDelete = "role:delete"
     RoleAssign = "role:assign"
+
+    VacancyCreate = 'vacancy:create'
+    VacancyUpdate = 'vacancy:update'
+    VacancyDelete = 'vacancy:delete'

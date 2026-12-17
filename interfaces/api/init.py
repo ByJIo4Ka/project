@@ -4,6 +4,7 @@ from .menu_router import router as menu_router
 from .role_router import router as role_router
 from .product_router import router as product_router
 from .cart_router import router as cart_router
+from .vacancy_router import router as vacancy_router
 
 router = APIRouter(prefix="/api")
 router.include_router(user_router, tags=["user"])
@@ -11,3 +12,4 @@ router.include_router(menu_router, tags=["menu"])
 router.include_router(role_router, tags=["roles"])
 router.include_router(product_router, tags=["catalog"])
 router.include_router(cart_router, tags=["cart"])
+router.include_router(vacancy_router, tags=["vacancies"])
