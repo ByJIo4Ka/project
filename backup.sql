@@ -16,14 +16,6 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
--- Current Database: `primer_db`
---
-
-CREATE DATABASE /*!32312 IF NOT EXISTS*/ `primer_db` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
-
-USE `primer_db`;
-
---
 -- Table structure for table `cart`
 --
 
@@ -135,6 +127,39 @@ LOCK TABLES `products` WRITE;
 /*!40000 ALTER TABLE `products` DISABLE KEYS */;
 INSERT INTO `products` VALUES (1,'AMD Radeon RX 6650 XT 8GB','Видеокарты','Игровая видеокарта GDDR6, PCIe 4.0',28990.00,5),(2,'AMD Ryzen 5 5600','Процессоры','6 ядер, 12 потоков, AM4, до 4.4 ГГц',11490.00,12),(3,'Игровой монитор 24 165Hz IPS','Мониторы','1920x1080, IPS, 1 мс, AMD FreeSync, DisplayPort',13990.00,7);
 /*!40000 ALTER TABLE `products` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `resumes`
+--
+
+DROP TABLE IF EXISTS `resumes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `resumes` (
+  `resume_id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `full_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `phone` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `work_experience` json NOT NULL,
+  `skills` json NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`resume_id`),
+  UNIQUE KEY `resume_id` (`resume_id`),
+  KEY `fk_resumes_user` (`user_id`),
+  CONSTRAINT `fk_resumes_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `resumes`
+--
+
+LOCK TABLES `resumes` WRITE;
+/*!40000 ALTER TABLE `resumes` DISABLE KEYS */;
+/*!40000 ALTER TABLE `resumes` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -298,7 +323,7 @@ CREATE TABLE `users_sessions` (
 
 LOCK TABLES `users_sessions` WRITE;
 /*!40000 ALTER TABLE `users_sessions` DISABLE KEYS */;
-INSERT INTO `users_sessions` VALUES ('1ae0a41d23fdc201d28bc87e36709c8680c3ec01808ebf1f16fda89299481562a3027c93ab467c5b74fcde5bb0ffbfea7803185537822d0eeecc0e712e4c392f',1,'2026-12-01 06:02:39'),('238a57c827fb1f1b59adb90ff56e7d598b31304f347e230f79a358241279b7f9d0a40b7641de8a86795309328b3a34fc4ac88ad9cba9802570a4788d4da00200',1,'2026-11-24 12:14:50'),('fe007e67862c3ee228e5b68f93a98a0ff52aa50687f7be4907989c8b65acf8e83c101423e027bc9dc0b4bf03f484a34d5d80bf3336fb88312342f268d29e2852',1,'2026-11-24 11:50:51');
+INSERT INTO `users_sessions` VALUES ('1ae0a41d23fdc201d28bc87e36709c8680c3ec01808ebf1f16fda89299481562a3027c93ab467c5b74fcde5bb0ffbfea7803185537822d0eeecc0e712e4c392f',1,'2026-12-01 06:02:39'),('238a57c827fb1f1b59adb90ff56e7d598b31304f347e230f79a358241279b7f9d0a40b7641de8a86795309328b3a34fc4ac88ad9cba9802570a4788d4da00200',1,'2026-11-24 12:14:50'),('33c222fd-3ccd-4679-bfe8-42cc6c9d453e',1,'2026-12-18 10:48:26'),('3a462168-0557-4c51-9ac9-db1416abf1d2',1,'2026-12-18 10:47:09'),('b40fa472-cab2-46cd-b80a-a5a9206dea4e',1,'2026-12-18 10:48:11'),('fe007e67862c3ee228e5b68f93a98a0ff52aa50687f7be4907989c8b65acf8e83c101423e027bc9dc0b4bf03f484a34d5d80bf3336fb88312342f268d29e2852',1,'2026-11-24 11:50:51');
 /*!40000 ALTER TABLE `users_sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -322,7 +347,7 @@ CREATE TABLE `vacancies` (
   PRIMARY KEY (`vacancy_id`),
   KEY `fk_vacancies_creator` (`created_by_user_id`),
   CONSTRAINT `fk_vacancies_creator` FOREIGN KEY (`created_by_user_id`) REFERENCES `users` (`user_id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -345,13 +370,16 @@ CREATE TABLE `vacancy_responses` (
   `response_id` int NOT NULL AUTO_INCREMENT,
   `vacancy_id` int NOT NULL,
   `user_id` bigint unsigned NOT NULL,
+  `resume_id` bigint unsigned NOT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`response_id`),
   UNIQUE KEY `uq_vacancy_user` (`vacancy_id`,`user_id`),
   KEY `fk_vr_user` (`user_id`),
+  KEY `fk_vacancy_responses_resume` (`resume_id`),
+  CONSTRAINT `fk_vacancy_responses_resume` FOREIGN KEY (`resume_id`) REFERENCES `resumes` (`resume_id`) ON DELETE CASCADE,
   CONSTRAINT `fk_vr_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE,
   CONSTRAINT `fk_vr_vacancy` FOREIGN KEY (`vacancy_id`) REFERENCES `vacancies` (`vacancy_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -362,10 +390,6 @@ LOCK TABLES `vacancy_responses` WRITE;
 /*!40000 ALTER TABLE `vacancy_responses` DISABLE KEYS */;
 /*!40000 ALTER TABLE `vacancy_responses` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Dumping events for database 'primer_db'
---
 
 --
 -- Dumping routines for database 'primer_db'
@@ -380,4 +404,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-17 12:11:07
+-- Dump completed on 2026-12-18 12:51:58
