@@ -1,24 +1,22 @@
 import pymysql
+
 connection = pymysql.connect(
     host="localhost",
     user="root",
-    password="admin",  # <-- впишите ваш пароль
+    password="admin",
     charset="utf8mb4",
     autocommit=True
 )
 
 try:
     with connection.cursor() as cursor:
-        # 1. Создаем базу данных, если она еще не создана
         cursor.execute(
             "CREATE DATABASE IF NOT EXISTS primer_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
         )
         print("База данных primer_db успешно создана!")
 
-        # 2. Переключаемся на созданную базу данных
         cursor.execute("USE primer_db;")
 
-        # 3. Создаем таблицу users
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS users (
                 user_id serial primary key,
@@ -30,5 +28,25 @@ try:
             );
         """)
         print("Таблица users успешно создана!")
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS `groups` (
+                id serial primary key,
+                name varchar(255) not null,
+                description text
+            );
+        """)
+        print("Таблица groups успешно создана!")
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS user_groups (
+                group_id bigint unsigned not null,
+                user_id bigint unsigned not null,
+                primary key (group_id, user_id),
+                foreign key (group_id) references `groups`(id) on delete cascade,
+                foreign key (user_id) references users(user_id) on delete cascade
+            );
+        """)
+        print("Таблица user_groups успешно создана!")
 finally:
     connection.close()
