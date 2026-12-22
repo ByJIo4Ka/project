@@ -33,6 +33,32 @@ class GroupService:
         group["user_id"] = [row["user_id"] for row in rows]
         return group
 
+    def export_group_users(self, group_id: int) -> Optional[dict]:
+        cursor = self.connection.cursor(cursor=pymysql.cursors.DictCursor)
+        cursor.execute("SELECT id FROM `groups` WHERE id = %s", (group_id,))
+        if not cursor.fetchone():
+            cursor.close()
+            return None
+
+        cursor.execute(
+            """
+            SELECT 
+                u.user_id,
+                u.user_first_name,
+                u.user_last_name,
+                u.user_login,
+                u.user_email
+            FROM users u
+            JOIN user_groups ug ON u.user_id = ug.user_id
+            WHERE ug.group_id = %s
+            ORDER BY u.user_id ASC
+            """,
+            (group_id,),
+        )
+        users = list(cursor.fetchall())
+        cursor.close()
+        return {"users": users}
+
     def create_group(self, name: str, description: Optional[str] = None) -> Optional[dict]:
         cursor = self.connection.cursor(cursor=pymysql.cursors.DictCursor)
         cursor.execute(
