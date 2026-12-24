@@ -47,3 +47,55 @@ class FileService:
         rows = cursor.fetchall()
         cursor.close()
         return list(rows)
+
+    def create_download_link(self, file_id: int, user_id: int, is_one_time: bool) -> Optional[str]:
+        cursor = self.connection.cursor(cursor=pymysql.cursors.DictCursor)
+        cursor.execute(
+            "SELECT id FROM user_files WHERE id = %s AND user_id = %s",
+            (file_id, user_id),
+        )
+        if not cursor.fetchone():
+            cursor.close()
+            return None
+
+        link_uuid = str(uuid.uuid4())
+        cursor.execute(
+            "INSERT INTO file_links (link_uuid, file_id, is_one_time, downloads_count) VALUES (%s, %s, %s, 0)",
+            (link_uuid, file_id, int(is_one_time)),
+        )
+        self.connection.commit()
+        cursor.close()
+        return link_uuid
+
+    def use_download_link(self, link_uuid: str) -> Optional[dict]:
+        cursor = self.connection.cursor(cursor=pymysql.cursors.DictCursor)
+        cursor.execute(
+            """
+            SELECT
+                fl.id AS link_id,
+                fl.is_one_time,
+                fl.downloads_count,
+                uf.file_name,
+                uf.file_path
+            FROM file_links fl
+            INNER JOIN user_files uf ON fl.file_id = uf.id
+            WHERE fl.link_uuid = %s
+            """,
+            (link_uuid,),
+        )
+        link = cursor.fetchone()
+        if not link:
+            cursor.close()
+            return None
+
+        if link["is_one_time"] and link["downloads_count"] >= 1:
+            cursor.close()
+            return None
+
+        cursor.execute(
+            "UPDATE file_links SET downloads_count = downloads_count + 1 WHERE id = %s",
+            (link["link_id"],),
+        )
+        self.connection.commit()
+        cursor.close()
+        return link

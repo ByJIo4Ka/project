@@ -59,5 +59,17 @@ try:
             );
         """)
         print("Таблица user_files успешно создана!")
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS file_links (
+                id int auto_increment primary key,
+                link_uuid varchar(36) not null unique,
+                file_id int not null,
+                is_one_time boolean not null default false,
+                downloads_count int not null default 0,
+                foreign key (file_id) references user_files(id) on delete cascade
+            );
+        """)
+        print("Таблица file_links успешно создана!")
 finally:
     connection.close()
