@@ -1,4 +1,4 @@
-import pymysql
+﻿import pymysql
 
 connection = pymysql.connect(
     host="localhost",
@@ -48,5 +48,16 @@ try:
             );
         """)
         print("Таблица user_groups успешно создана!")
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS user_files (
+                id int auto_increment primary key,
+                file_name varchar(255) not null,
+                file_path varchar(500) not null,
+                user_id bigint unsigned not null,
+                foreign key (user_id) references users(user_id) on delete cascade
+            );
+        """)
+        print("Таблица user_files успешно создана!")
 finally:
     connection.close()
